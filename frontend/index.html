@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>AutoLux Cars</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b0f17;
+    color: white;
+}
+
+header {
+    padding: 80px 20px;
+    text-align: center;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)),
+    url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1600");
+    background-size: cover;
+    background-position: center;
+}
+
+header h1 {
+    font-size: 60px;
+    color: #00d4ff;
+    margin: 0;
+}
+
+header p {
+    font-size: 22px;
+}
+
+.filters {
+    width: 90%;
+    margin: 30px auto;
+    background: #151b26;
+    padding: 20px;
+    border-radius: 15px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+input, select, button {
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+}
+
+button {
+    background: #00bcd4;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0097a7;
+}
+
+.cars {
+    width: 90%;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: #151b26;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0,188,212,0.25);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 0 30px rgba(0,188,212,0.5);
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-body {
+    padding: 18px;
+}
+
+.card h2 {
+    color: #00d4ff;
+}
+
+.price {
+    color: #39ff88;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.badge {
+    display: inline-block;
+    background: #263244;
+    padding: 6px 10px;
+    border-radius: 20px;
+    margin: 4px;
+    font-size: 13px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+}
+
+.modal-content {
+    background: #151b26;
+    width: 80%;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 25px;
+    border-radius: 20px;
+    color: white;
+}
+
+.modal-content img {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.close-btn {
+    background: #ff3b3b;
+    margin-top: 20px;
+}
+
+footer {
+    margin-top: 40px;
+    text-align: center;
+    padding: 25px;
+    background: #05080d;
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AutoLux</h1>
+    <p>Premium Car Dealer Website</p>
+</header>
+
+<div class="filters">
+    <input id="search" placeholder="Търси марка или модел...">
+
+    <select id="brand">
+        <option value="">Всички марки</option>
+        <option>BMW</option>
+        <option>Audi</option>
+        <option>Mercedes</option>
+        <option>Toyota</option>
+        <option>Mazda</option>
+    </select>
+
+    <select id="price">
+        <option value="">Всички цени</option>
+        <option value="20000">До 20 000 €</option>
+        <option value="30000">До 30 000 €</option>
+        <option value="50000">До 50 000 €</option>
+    </select>
+
+    <button onclick="showCars()">Филтрирай</button>
+</div>
+
+<div class="cars" id="cars"></div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle"></h2>
+        <img id="modalImage">
+        <p id="modalDescription"></p>
+        <h2 id="modalPrice" class="price"></h2>
+        <button class="close-btn" onclick="closeModal()">Затвори</button>
+    </div>
+</div>
+
+<footer>
+    Docker Compose Project | Mini Car Dealer Website
+</footer>
+
+<script>
+const cars = [
+    {
+        brand: "BMW",
+        model: "320d",
+        price: 28000,
+        year: 2018,
+        fuel: "Diesel",
+        gearbox: "Automatic",
+        mileage: "145 000 km",
+        power: "190 hp",
+        img: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000",
+        description: "BMW 320d е стилен и икономичен автомобил, подходящ както за градско шофиране, така и за дълги пътувания. Автомобилът е с комфортен салон, добра динамика и надежден дизелов двигател."
+    },
+    {
+        brand: "BMW",
+        model: "X5",
+        price: 48000,
+        year: 2020,
+        fuel: "Diesel",
+        gearbox: "Automatic",
+        mileage: "90 000 km",
+        power: "265 hp",
+        img: "https://images.unsplash.com/photo-1556189250-72ba954cfc2b?w=1000",
+        description: "BMW X5 е луксозен SUV с висока проходимост, мощен двигател и просторен интериор. Подходящ е за семейства и хора, които търсят комфорт и сигурност."
+    },
+    {
+        brand: "Audi",
+        model: "A4",
+        price: 32000,
+        year: 2019,
+        fuel: "Petrol",
+        gearbox: "Manual",
+        mileage: "110 000 km",
+        power: "150 hp",
+        img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=1000",
+        description: "Audi A4 предлага елегантен дизайн, качествен интериор и приятно управление. Автомобилът е подходящ за ежедневна употреба и бизнес пътувания."
+    },
+    {
+        brand: "Mercedes",
+        model: "C220",
+        price: 39000,
+        year: 2021,
+        fuel: "Diesel",
+        gearbox: "Automatic",
+        mileage: "75 000 km",
+        power: "194 hp",
+        img: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=1000",
+        description: "Mercedes C220 съчетава комфорт, престиж и модерни технологии. Колата предлага висок клас возия, сигурност и икономичен дизелов двигател."
+    },
+    {
+        brand: "Toyota",
+        model: "Corolla",
+        price: 18000,
+        year: 2017,
+        fuel: "Hybrid",
+        gearbox: "Automatic",
+        mileage: "130 000 km",
+        power: "122 hp",
+        img: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=1000",
+        description: "Toyota Corolla Hybrid е икономичен и надежден автомобил. Подходящ е за градско шофиране, има нисък разход и доказана японска надеждност."
+    },
+    {
+        brand: "Mazda",
+        model: "CX-5",
+        price: 22000,
+        year: 2018,
+        fuel: "Petrol",
+        gearbox: "Manual",
+        mileage: "120 000 km",
+        power: "165 hp",
+        img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=1000",
+        description: "Mazda CX-5 е модерен SUV с красив дизайн, удобен интериор и добро пътно поведение. Подходящ е за семейни пътувания и ежедневна употреба."
+    }
+];
+
+function showCars() {
+    const search = document.getElementById("search").value.toLowerCase();
+    const brand = document.getElementById("brand").value;
+    const price = document.getElementById("price").value;
+
+    let filtered = cars.filter(car => {
+        let matchSearch =
+            car.brand.toLowerCase().includes(search) ||
+            car.model.toLowerCase().includes(search);
+
+        let matchBrand = brand === "" || car.brand === brand;
+        let matchPrice = price === "" || car.price <= Number(price);
+
+        return matchSearch && matchBrand && matchPrice;
+    });
+
+    let html = "";
+
+    filtered.forEach((car, index) => {
+        html += `
+        <div class="card" onclick="openModal(${index})">
+            <img src="${car.img}">
+            <div class="card-body">
+                <h2>${car.brand} ${car.model}</h2>
+                <span class="badge">${car.year}</span>
+                <span class="badge">${car.fuel}</span>
+                <span class="badge">${car.gearbox}</span>
+                <p class="price">${car.price} €</p>
+            </div>
+        </div>`;
+    });
+
+    if (filtered.length === 0) {
+        html = "<h2>Няма намерени автомобили.</h2>";
+    }
+
+    document.getElementById("cars").innerHTML = html;
+}
+
+function openModal(index) {
+    const car = cars[index];
+
+    document.getElementById("modalTitle").innerText = car.brand + " " + car.model;
+    document.getElementById("modalImage").src = car.img;
+
+    document.getElementById("modalDescription").innerHTML = `
+        <br>
+        <b>Описание:</b> ${car.description}<br><br>
+        <b>Година:</b> ${car.year}<br>
+        <b>Гориво:</b> ${car.fuel}<br>
+        <b>Скоростна кутия:</b> ${car.gearbox}<br>
+        <b>Пробег:</b> ${car.mileage}<br>
+        <b>Мощност:</b> ${car.power}<br>
+    `;
+
+    document.getElementById("modalPrice").innerText = car.price + " €";
+    document.getElementById("modal").style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+showCars();
+</script>
+
+</body>
+</html>
